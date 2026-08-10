@@ -9,7 +9,7 @@
   "soft": "#FFF0EE",
   "icon": "fire",
   "minutes": 18,
-  "updated": "2026-08-07",
+  "updated": "2026-08-10",
   "notice": "Materi ini fokus pada hal yang perlu perawat pahami, lakukan, dokumentasikan, jawab, atau peragakan di pelayanan.",
   "quizDisplayCount": 4,
   "slides": [
@@ -127,10 +127,17 @@
     },
     {
       "type": "image",
-      "title": "Poster — APAR",
-      "caption": "Panduan visual penggunaan APAR dengan aman dan benar.",
+      "title": "Poster — APAR (Langkah Lokal)",
+      "caption": "Panduan penggunaan APAR sesuai langkah praktik yang digunakan di rumah sakit.",
       "image": "assets/images/posters/v6/cara-menggunakan-apar.webp",
       "thumbnail": "assets/images/posters/v6/thumb/cara-menggunakan-apar.webp"
+    },
+    {
+      "type": "image",
+      "title": "Poster — APAR (Metode PASS)",
+      "caption": "Metode PASS membantu mengingat urutan dasar penggunaan APAR: Pull, Aim, Squeeze, Sweep.",
+      "image": "assets/images/posters/v6/apar-metode-pass.webp",
+      "thumbnail": "assets/images/posters/v6/thumb/apar-metode-pass.webp"
     },
     {
       "type": "image",
