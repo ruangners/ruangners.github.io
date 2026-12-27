@@ -1,4 +1,0 @@
-Portal Keperawatan v2.1.0
-Modul: 7
-Poster/visual aktif: 25
-Format poster: WebP + thumbnail WebP
