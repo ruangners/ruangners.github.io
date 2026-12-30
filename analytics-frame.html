@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.googletagmanager.com; connect-src https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; img-src https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; base-uri 'none'; form-action 'none';">
+<title>Ruang Ners — Statistik</title>
+</head><body>
+<script>
+(() => {
+ 'use strict';
+ const origin='https://ruangners.github.io', id='G-2B0SFJSBLE';
+ // Direct navigation must not load any tracking. Parent must be production and
+ // opaque sandbox must have denied storage and access to the parent document.
+ if(window.parent===window||window.origin!=='null'||location.href!==origin+'/analytics-frame.html')return;
+ const labels=Object.freeze({home:'Beranda',askep:'Asuhan Keperawatan',workspace:'Ruang Kerja',calculator:'Kalkulator Ners',accreditation:'Materi Akreditasi',professional:'Profesionalisme Ners',favorites:'Favorit',settings:'Pengaturan'});
+ const validModule=m=>typeof m==='string'&&Object.hasOwn(labels,m);
+ const events=new Set(['calculator_use','audio_play','pwa_install']);
+ let initialized=false;
+ window.dataLayer=[];
+ function gtag(){window.dataLayer.push(arguments);}
+ function params(m){return {page_title:'Ruang Ners - '+labels[m],page_location:origin+'/analytics/'+m,page_referrer:'',content_group:m};}
+ window.addEventListener('message',e=>{
+  if(e.source!==window.parent||e.origin!==origin||!e.data||typeof e.data!=='object')return;
+  const x=e.data;
+  if(x.kind==='init'&&!initialized&&typeof x.clientId==='string'&&/^\d{1,10}\.\d{1,10}$/.test(x.clientId)){
+   initialized=true;
+   gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+   gtag('set',{send_page_view:false,client_id:x.clientId,allow_google_signals:false,allow_ad_personalization_signals:false,ignore_referrer:true,page_location:origin+'/analytics',page_title:'Ruang Ners',page_referrer:''});
+   gtag('js',new Date());
+   gtag('config',id,{send_page_view:false});
+   const script=document.createElement('script');script.async=true;script.referrerPolicy='no-referrer';script.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.append(script);
+   return;
+  }
+  if(!initialized||!validModule(x.module))return;
+  const p=params(x.module);
+  if(x.kind==='page'){
+   gtag('set',p);
+   gtag('event','page_view',p);
+   gtag('event','module_open',p);
+  }else if(x.kind==='interaction'&&events.has(x.event)&&(x.event==='pwa_install'||x.module==='calculator')){
+   gtag('event',x.event,p);
+  }
+ });
+ window.parent.postMessage({kind:'rn-analytics-ready'},origin);
+})();
+</script></body></html>

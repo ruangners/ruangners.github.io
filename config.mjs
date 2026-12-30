@@ -1,5 +1,6 @@
 // Production release only. This static compatibility gate is not authentication.
-export const APP_CONFIG=Object.freeze({"version":"V2","environment":"PRODUCTION","basePath":"/","cacheRevision":"013-b18-prod-9f730ee96b9de952","releaseAuthorized":true});
+// analyticsMode: background = opt-out measurement only after the operator confirms an appropriate legal basis and notice; consent = explicit opt-in through Settings; off = disabled.
+export const APP_CONFIG=Object.freeze({"version":"V2","environment":"PRODUCTION","basePath":"/","cacheRevision":"013-b18-prod-ga4-r2","releaseAuthorized":true,"analyticsMode":"background"});
 export function isProductionAuthorized(gate,config=APP_CONFIG){
  const a=gate?.releaseApproval;
  return config?.environment==='PRODUCTION'&&config.version==='V2'&&config.basePath==='/'&&config.releaseAuthorized===true&&gate?.approved===true&&gate.activationAllowed===true&&gate.productionAllowed===true&&gate.qaOnly===false&&gate.clipboardBlocked===false&&a?.baseline==='013-b18'&&a.confirmedOn==='2026-12-26'&&a.clinical===true&&a.distribution===true&&a.source==='Konfirmasi pemilik proyek';
