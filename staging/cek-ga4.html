@@ -1,1 +1,45 @@
-
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://cold-shape-5fa2.abdulkhasim13.workers.dev; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Ruang NERS · Verifikasi GA4</title>
+<style>
+body{background:#f2f7fa;color:#15354d;font:16px/1.55 system-ui,sans-serif;margin:0}main{max-width:600px;margin:4vh auto;padding:20px}small{color:#07685e;font-weight:700}section{padding:20px;background:white;border-radius:15px;border:1px solid #d2e1ec;margin-bottom:18px}h1{font-size:1.65rem;line-height:1.25}button,input{font:inherit;padding:11px 13px;border-radius:8px;box-sizing:border-box}input{width:100%;margin:8px 0 15px;border:1px solid #668299}button{border:0;background:#075d8c;color:white;font-weight:600;cursor:pointer}button:disabled{background:#e2ebf0;color:#516877;cursor:default}#msg{font-weight:600}li{margin:6px 0}
+</style>
+<main><small>RUANG NERS V2 · KHUSUS PENGELOLA</small><h1>Verifikasi GA4 lewat HTTPS</h1>
+<section><label for="host">Alamat Worker Cloudflare</label><input type="url" id="host" autocomplete="off" value="https://cold-shape-5fa2.abdulkhasim13.workers.dev" readonly>
+<button id="check">Periksa isolasi</button><p id="msg" role="status">Pemeriksaan pertama menghubungi Cloudflare tanpa memuat tag Google.</p></section>
+<section><p>Bila kamu setuju, kirim satu event debug <b>rn_qa_https</b> ke G-2B0SFJSBLE. Google menerima informasi koneksi dan perangkat. Cookie uji dapat dibuat selama 15 menit. Uji bisa memengaruhi statistik sesi.</p>
+<button disabled id="send">Kirim satu event uji</button><ul aria-live="polite" id="log"></ul>
+<p>Periksa <b>Ruang NERS V2 → Admin → DebugView</b>. Pastikan rn_qa_https muncul satu kali. Status pemrosesan di halaman ini belum membuktikan penerimaan Google.</p></section></main>
+<script>
+const el=id=>document.getElementById(id),msg=s=>el('msg').textContent=s;
+let frame,remote,ready=false,sent=false,timer;
+const off=()=>navigator.onLine===false||navigator.globalPrivacyControl===true||['1','yes'].includes(navigator.doNotTrack)||window.doNotTrack==='1';
+const messages={queued:'Perintah rn_qa_https dibuat.',loaded:'Skrip Google dimuat.',failed:'Skrip Google gagal dimuat.',client:'Tag memberi respons ID browser.',no_client:'Respons tanpa ID browser.',processed:'Tag selesai memproses perintah.'};
+const shown=new Set();
+window.addEventListener('message',e=>{
+ if(!frame||e.source!==frame.contentWindow||e.origin!==remote||e.data?.kind!=='rn4')return;
+ const c=e.data.code;
+ if(c==='off'){clearTimeout(timer);msg('Uji dihentikan mengikuti preferensi browser.');el('send').disabled=true;return}
+ if(c==='ready'&&!ready&&!off()){
+  try{void frame.contentWindow.document.documentElement;return}catch(err){if(err.name!=='SecurityError')return}
+  clearTimeout(timer);ready=true;msg('Halaman terpisah terhubung. Akses langsung ke dokumen induk diblokir.');el('send').disabled=false;el('check').disabled=true;el('host').disabled=true;
+ }else if(sent&&Object.hasOwn(messages,c)&&!shown.has(c)){shown.add(c);const li=document.createElement('li');li.textContent=messages[c];el('log').append(li)}
+});
+el('check').onclick=()=>{
+ if(ready||sent)return;
+ if(window!==top||location.href!=='https://ruangners.github.io/staging/cek-ga4.html'){msg('Gunakan alamat https://ruangners.github.io/staging/cek-ga4.html');return}
+ if(off()){msg('Pengujian berhenti sesuai pilihan privasi atau koneksi browser.');return}
+ const value=el('host').value.trim().toLowerCase();
+ if(value!=='https://cold-shape-5fa2.abdulkhasim13.workers.dev'){msg('Masukkan URL HTTPS proyek utama, tanpa path tambahan.');return}
+ remote=new URL(value).origin;frame?.remove();clearTimeout(timer);
+ frame=document.createElement('iframe');frame.hidden=true;frame.referrerPolicy='no-referrer';frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.src=remote+'/';
+ el('host').disabled=true;el('check').disabled=true;msg('Memeriksa pemisahan halaman…');
+ timer=setTimeout(()=>{if(!ready){frame.remove();frame=null;el('host').disabled=false;el('check').disabled=false;msg('Belum terhubung. Periksa alamat dan hasil unggahan proyek.')}},15000);
+ document.body.append(frame);
+};
+el('send').onclick=()=>{
+ if(!ready||sent||off())return;
+ sent=true;el('send').disabled=true;frame.contentWindow.postMessage({kind:'qa'},remote);
+};
+</script></html>
