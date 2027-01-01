@@ -1,0 +1,112 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Uji Statistik Ruang NERS</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://cold-shape-5fa2.abdulkhasim13.workers.dev; base-uri 'none'; form-action 'none'"><style>:root{font:15px/1.55 system-ui,-apple-system,sans-serif;color:#123448;background:#f0f5f8;--blue:#08628f;--teal:#16867c;--line:#d5e2e9}*{box-sizing:border-box}body{margin:0}main{max-width:1160px;margin:auto;padding:24px}header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0 0 22px}h1{font-size:clamp(1.5rem,4vw,2rem);line-height:1.16;margin:3px 0}h2{font-size:1.1rem;margin:0 0 15px}p{margin:6px 0 12px}a{color:var(--blue);font-weight:650}.brand{font-size:.84rem;color:var(--teal);letter-spacing:.065em;font-weight:750;margin:0}.muted,small{color:#5b707f}.panel,article{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:15px}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.controls div{display:grid;gap:3px}label{font-size:.85rem;font-weight:650}input,select,button{font:inherit;border-radius:8px;padding:10px 12px;min-height:43px}input,select{border:1px solid #aebfc9;background:white;color:#123448;max-width:100%}button{border:0;background:var(--blue);color:#fff;font-weight:650;cursor:pointer}button:disabled{opacity:.5;cursor:default}button.secondary{background:#e9f1f5;color:#164568}#login-form{display:grid;gap:8px;max-width:400px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.kpis article{display:flex;flex-direction:column;gap:6px}.kpis strong{font-size:1.9rem;line-height:1.15;color:#075c8e}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chart{display:grid;gap:10px;max-height:430px;overflow-y:auto}.bar-label{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}.bar{width:100%;height:12px;accent-color:var(--teal)}progress::-webkit-progress-bar{background:#eaf0f3;border-radius:5px}progress::-webkit-progress-value{background:var(--teal);border-radius:5px}progress::-moz-progress-bar{background:var(--teal)}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}dl{display:grid;grid-template-columns:1fr auto;gap:14px}dd{margin:0;font-weight:700}.notice{padding:12px;background:#fff1d1;color:#805100;border-radius:8px;margin-bottom:15px}.status{font-weight:600;color:#075c8e}.status.error{color:#a12b27}[hidden]{display:none!important}@media(max-width:760px){main{padding:15px}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.controls>*{flex:1 1 130px}.kpis article{padding:13px}.kpis strong{font-size:1.6rem}header{align-items:flex-start}}
+</style></head><body><main><header><div><p class="brand">RUANG NERS</p><h1>Validasi staging statistik</h1><p class="muted">Data uji terpisah dari laporan produksi.</p></div><a href="https://cold-shape-5fa2.abdulkhasim13.workers.dev/dashboard">Dashboard</a></header><section class="panel"><h2>Satu pengujian menyeluruh</h2><p>Uji akan mengirim kunjungan tab, pembukaan Beranda dan Kalkulator, penggunaan kalkulator, serta satu pengulangan ID. Tidak ada data pasien atau identitas. Token tidak disimpan. Jika perlindungan privasi browser menolak statistik, uji tidak dikirim.</p><form id="form"><label for="token">Token pemilik</label><input id="token" required minlength="24" type="password" autocomplete="off"><button id="run">Jalankan uji staging</button></form><p class="status" id="status" role="status"></p><ol id="checks" aria-live="polite"></ol><p id="result"></p></section></main><script type="module">if(location.origin!=='https://ruangners.github.io'||location.pathname!=='/staging/cek-statistik.html'||window!==top){document.getElementById('run').disabled=true;document.getElementById('status').textContent='Buka hanya pada alamat staging yang benar.';throw Error('Staging origin/path');}
+// Local first-party statistical client. No tag, cookies, persistent browser ID,
+// user input, location or full route in a request. Only enumerated fields.
+export const MODULES=new Set(['home','askep','workspace','calculator','accreditation','professional','favorites','settings']);
+const ACTIONS=new Set(['calculator_use','audio_play','pwa_install']);
+const GAP=30*60*1000,KEY='rn2:stats-session-v1';
+export function analyticsModule(r){
+ if(typeof r!=='string')return null;
+ if(r==='home'||r==='favorites'||r==='settings')return r;
+ if(r==='askep'||r==='diagnoses'||/^(dx|doc|add|assessment|recommend)(\/|$)/.test(r))return 'askep';
+ if(/^workspace(\/|$)/.test(r))return 'workspace';
+ if(/^roadmap\/calc(\/|$)/.test(r))return 'calculator';
+ if(/^accreditation(\/|$)/.test(r))return 'accreditation';
+ if(/^professional(\/|$)/.test(r))return 'professional';
+ return null;
+}
+export function browserOptOut(w,n){return n.globalPrivacyControl===true||['1','yes'].includes(n.doNotTrack)||w.doNotTrack==='1'}
+export function device(w,n){
+ // Coarse device class; raw browser data never included in request body.
+ const ua=String(n.userAgent||'');
+ const d=/iPad|Tablet/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua))||(/Macintosh/i.test(ua)&&n.maxTouchPoints>1)?'tablet':n.userAgentData?.mobile===true||/Mobile|iPhone|Android/i.test(ua)?'mobile':ua?'desktop':'unknown';
+ const mode=n.standalone===true||w.matchMedia?.('(display-mode: standalone)').matches?'pwa':'web';
+ return d+':'+mode;
+}
+export function createTelemetry({w=window,n=navigator,endpoint,allowed=()=>false,sendFetch=(...a)=>w.fetch(...a),getStore=()=>w.sessionStorage,now=()=>Date.now(),headers=()=>({})}={}){
+ let active=false,last=null,current=null,lastActivity=null,visitRecorded=false,actions=new Map(),memoryMarker=null,sessionMarker=null,pending=new Set(),generation=0;
+ function permit(){try{return active&&allowed()&&!browserOptOut(w,n)&&n.onLine!==false}catch{return false}}
+ function marker(){
+  try{const raw=getStore().getItem(KEY);if(raw===null)return memoryMarker;const p=JSON.parse(raw);return p&&typeof p.at==='number'&&Number.isFinite(p.at)&&typeof p.ok==='boolean'&&p.at<=now()?p:memoryMarker}catch{return memoryMarker}
+ }
+ function writeMarker(p){memoryMarker=p;try{getStore().setItem(KEY,JSON.stringify(p))}catch{/* memory only */}}
+ function clearMarker(){memoryMarker=null;try{getStore().removeItem(KEY)}catch{}}
+ function emit(metric,dimension){
+  if(!permit())return Promise.resolve(false);
+  let controller;
+  try{
+   controller=new AbortController();pending.add(controller);
+   const id=w.crypto.randomUUID();
+   const promise=Promise.resolve(sendFetch(endpoint,{method:'POST',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify({v:1,id,metric,dimension}),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',keepalive:true,signal:controller.signal}));
+   return promise.then(r=>r.status===204,()=>false).finally(()=>pending.delete(controller));
+  }catch{if(controller)pending.delete(controller);return Promise.resolve(false)}
+ }
+ function touch(){
+  if(!permit())return;
+  const t=now(),p=marker(),fresh=!p||t-p.at>=GAP;
+  if(fresh||(lastActivity!==null&&t-lastActivity>=GAP)){last=null;visitRecorded=false;sessionMarker=null;actions.clear()}
+  lastActivity=t;
+  if(sessionMarker===null){sessionMarker=t;visitRecorded=!!p&&!fresh&&p.ok}
+  // Reserve a single visit even if multiple render calls run while request pending.
+  if(!visitRecorded&&(!p||fresh||p.ok===false)){
+   visitRecorded=true;const stamp=sessionMarker,g=generation;
+   writeMarker({at:t,ok:false});
+   void emit('visit',device(w,n)).then(ok=>{
+    if(g!==generation||!permit()||sessionMarker!==stamp)return;
+    if(ok){writeMarker({at:lastActivity,ok:true})}
+    // No resend loop on failure. Next real app session can try again.
+   });
+  }else writeMarker({at:t,ok:!!p?.ok});
+ }
+ function show(module){
+  current=MODULES.has(module)?module:null;
+  if(!permit()||!current)return;
+  touch();if(current===last)return;last=current;void emit('module_open',current);
+ }
+ function interaction(event){
+  if(!permit()||!current||!ACTIONS.has(event))return;
+  if(event!=='pwa_install'&&current!=='calculator')return;
+  touch();const t=now(),prev=actions.get(event);
+  if(prev!==undefined&&t-prev<5000)return;actions.set(event,t);void emit(event,'general');
+ }
+ function start(){if(active)return;active=true;last=null;lastActivity=null;sessionMarker=null;visitRecorded=false;actions.clear();}
+ function stop({forget=false}={}){active=false;generation++;last=null;lastActivity=null;sessionMarker=null;visitRecorded=false;actions.clear();for(const c of pending)c.abort();pending.clear();if(forget)clearMarker();}
+ return Object.freeze({start,stop,show,interaction});
+}
+
+
+const $=id=>document.getElementById(id),today=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+let running=false;
+function line(s){const l=document.createElement('li');l.textContent=s;$('checks').append(l)}
+const assert=(c,msg)=>{if(!c)throw Error(msg);line('PASS — '+msg)};
+const totals=r=>Object.fromEntries(r.rows.map(x=>[x.metric+'|'+x.dimension,x.total]));
+function eqDelta(before,after,expected){
+ const a=totals(before),b=totals(after),keys=new Set([...Object.keys(a),...Object.keys(b),...Object.keys(expected)]);
+ return [...keys].every(k=>(b[k]||0)-(a[k]||0)===(expected[k]||0));
+}
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();if(running)return;running=true;$('run').disabled=true;$('checks').replaceChildren();$('result').textContent='';
+ if(browserOptOut(window,navigator)||navigator.onLine===false){$('status').textContent='Pengujian dihentikan sesuai privasi/koneksi browser.';running=false;$('run').disabled=false;return}
+ const token=$('token').value;$('token').value='';const auth={Authorization:'Bearer '+token};
+ const report=async stage=>{const day=today(),r=await fetch('https://cold-shape-5fa2.abdulkhasim13.workers.dev/api/qa-report?'+new URLSearchParams({stage,from:day,to:day}),{headers:auth,credentials:'omit',cache:'no-store'});if(!r.ok)throw Error('Laporan '+stage+' HTTP '+r.status);return r.json()};
+ const qaBefore=await (async()=>{try{return await report('qa')}catch(e){$('status').textContent=e.message;return null}})();
+ if(!qaBefore){running=false;$('run').disabled=false;return}
+ let core;
+ try{
+  $('status').textContent='Memvalidasi pengiriman dan penyimpanan…';
+  const health=await fetch('https://cold-shape-5fa2.abdulkhasim13.workers.dev/health',{cache:'no-store'}).then(r=>r.json());assert(health.status==='ready'&&health.production==='off','Worker dan D1 siap; produksi terkunci.');
+  const prodBefore=await report('prod');const requests=[],sent=[],storage=new Map();
+  const sender=(url,opts)=>{const p=fetch(url,opts);requests.push(p);sent.push({url,opts});return p};
+  core=createTelemetry({w:window,n:navigator,endpoint:'https://cold-shape-5fa2.abdulkhasim13.workers.dev/api/qa-cross',allowed:()=>!browserOptOut(window,navigator),headers:()=>auth,sendFetch:sender,getStore:()=>({getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)})});
+  core.start();core.show(analyticsModule('home'));core.show(analyticsModule('home'));core.show(analyticsModule('roadmap/calc'));
+  core.interaction('calculator_use');core.interaction('calculator_use');
+  const results=await Promise.all(requests);assert(results.length===4&&results.every(r=>r.status===204),'Empat event nyata diterima melalui client yang sama dengan kandidat PWA; render/klik ulang tidak dihitung ganda.');
+  const replay=await fetch(sent[0].url,sent[0].opts);assert(replay.status===204,'Pengiriman ulang ID yang sama ditangani.');
+  const expected={};for(const r of sent){const x=JSON.parse(r.opts.body),k=x.metric+'|'+x.dimension;expected[k]=(expected[k]||0)+1}
+  const qaAfter=await report('qa');assert(eqDelta(qaBefore,qaAfter,expected),'D1 mencatat jumlah yang tepat; duplikasi tidak menambah total.');
+  const denied=await fetch('https://cold-shape-5fa2.abdulkhasim13.workers.dev/api/qa-cross',{method:'POST',headers:{...auth,'Content-Type':'application/json'},body:JSON.stringify({...JSON.parse(sent[0].opts.body),id:crypto.randomUUID(),extra:'harus-ditolak'}),credentials:'omit'});assert(denied.status===400,'Field di luar daftar izin ditolak.');
+  const prodAfter=await report('prod');assert(eqDelta(prodBefore,prodAfter,{}),'Laporan produksi tidak berubah.');
+  $('status').textContent='LIVE STAGING PASS';$('result').textContent='Buka dashboard dan pilih Uji staging. Pengujian produksi tetap memerlukan persetujuan rilis terpisah.';
+ }catch(e){$('status').textContent='LIVE STAGING BELUM PASS — '+e.message;$('result').textContent='Jangan upload kandidat PWA ke produksi. Laporkan hasil ini.'}finally{core?.stop();$('run').disabled=false;running=false}
+});
+</script></body></html>
